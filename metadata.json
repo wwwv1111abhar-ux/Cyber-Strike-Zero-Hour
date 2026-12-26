@@ -1,0 +1,6 @@
+{
+  "name": "Cyber Strike: Zero Hour",
+  "description": "3D sci-fi tactical third-person shooter with Survival, Campaign, and Training modes, intelligent enemy AI, weapon upgrades, and responsive mobile controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

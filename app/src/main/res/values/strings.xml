@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Cyber Strike</string>
+    <string name="title_cyber_strike">CYBER STRIKE</string>
+    <string name="subtitle_zero_hour">ZERO HOUR</string>
+    <string name="action_deploy">DEPLOY</string>
+    <string name="action_armory">ARMORY</string>
+    <string name="action_settings">SETTINGS</string>
+    <string name="action_resume">RESUME</string>
+    <string name="action_restart">RESTART</string>
+    <string name="action_quit_menu">MAIN MENU</string>
+    <string name="action_fire">FIRE</string>
+    <string name="action_aim">AIM</string>
+    <string name="action_reload">RELOAD</string>
+    <string name="action_jump">JUMP</string>
+    <string name="action_sprint">RUN</string>
+    <string name="action_crouch">CROUCH</string>
+    <string name="cd_pause_game">Pause game</string>
+    <string name="cd_mute_toggle">Toggle audio</string>
+    <string name="cd_switch_weapon">Switch weapon</string>
+    <string name="cd_settings">Open settings</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_back">Back</string>
+</resources>
