@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
 
         saveManager = SaveManager(applicationContext)
         soundEngine = SoundEngine()
-        gameEngine = GameEngine(saveManager, soundEngine)
+        gameEngine = GameEngine(applicationContext, saveManager, soundEngine)
         gameRenderer = GameRenderer(gameEngine)
         soundEngine.startAmbientMusic()
 

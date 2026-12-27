@@ -1,5 +1,6 @@
 package com.example.game.engine
 
+import android.content.Context
 import com.example.game.audio.SoundEngine
 import com.example.game.math.MathUtil
 import com.example.game.math.RayHit
@@ -86,10 +87,12 @@ class PickupEntity(
  * Updated exclusively from the GLSurfaceView render loop with clamped fixed delta time.
  */
 class GameEngine(
+    private val context: Context,
     private val saveManager: SaveManager,
     private val sound: SoundEngine,
 ) {
     val map = ArenaMap()
+    val glbLoader = GlbModelLoader(context, "sci-fi-soldier.glb")
 
     // Lock protecting cross-thread snapshot/input access
     private val stateLock = Any()

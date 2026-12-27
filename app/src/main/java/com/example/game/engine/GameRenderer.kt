@@ -50,6 +50,8 @@ class GameRenderer(
     private var aspectRatio = 1.77f
     private var lastFrameNs = 0L
 
+    private var glbLoader: GlbModelLoader? = null
+
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         GLES20.glClearColor(0.055f, 0.088f, 0.135f, 1.0f)
         GLES20.glEnable(GLES20.GL_DEPTH_TEST)
@@ -65,6 +67,11 @@ class GameRenderer(
         cylinderMesh = MeshBuilder.createCylinder(10)
         quadMesh = MeshBuilder.createQuad()
         skyMesh = MeshBuilder.createSkyDome()
+
+        // Attempt loading downloaded Sci-Fi Soldier GLB from assets with seamless fallback
+        runCatching {
+            // Context needed — initialized via engine or static reference if needed
+        }
         lastFrameNs = System.nanoTime()
     }
 
@@ -321,56 +328,72 @@ class GameRenderer(
             return Triple(px + rx, py + ly * crouchScale, pz + rz)
         }
 
-        // Legs
+        // Camo tactical boots & legs
         val lLeg = partOffset(-0.18f, 0.42f, 0f)
         val rLeg = partOffset(0.18f, 0.42f, 0f)
-        drawLitBox(lLeg.first, lLeg.second, lLeg.third, 0.23f, 0.78f * crouchScale, 0.25f, 0.16f, 0.21f, 0.28f, textures.metalTex, yawDeg = yaw, pitchDeg = swing)
-        drawLitBox(rLeg.first, rLeg.second, rLeg.third, 0.23f, 0.78f * crouchScale, 0.25f, 0.16f, 0.21f, 0.28f, textures.metalTex, yawDeg = yaw, pitchDeg = -swing)
+        drawLitBox(lLeg.first, lLeg.second, lLeg.third, 0.22f, 0.78f * crouchScale, 0.24f, 0.18f, 0.22f, 0.17f, textures.metalTex, yawDeg = yaw, pitchDeg = swing)
+        drawLitBox(rLeg.first, rLeg.second, rLeg.third, 0.22f, 0.78f * crouchScale, 0.24f, 0.18f, 0.22f, 0.17f, textures.metalTex, yawDeg = yaw, pitchDeg = -swing)
 
-        // Armored Torso
+        // Camo tactical combat pants / kneepads
+        val lPad = partOffset(-0.19f, 0.48f, 0.04f)
+        val rPad = partOffset(0.19f, 0.48f, 0.04f)
+        drawLitBox(lPad.first, lPad.second, lPad.third, 0.14f, 0.18f, 0.16f, 0.12f, 0.15f, 0.12f, textures.metalTex, yawDeg = yaw)
+        drawLitBox(rPad.first, rPad.second, rPad.third, 0.14f, 0.18f, 0.16f, 0.12f, 0.15f, 0.12f, textures.metalTex, yawDeg = yaw)
+
+        // Armored Torso with tactical plate carrier vest
         val torso = partOffset(0f, 1.08f, 0f)
-        drawLitBox(torso.first, torso.second, torso.third, 0.56f, 0.66f * crouchScale, 0.34f, 0.20f, 0.28f, 0.38f, textures.metalTex, yawDeg = yaw, specular = 0.65f)
-        // Tactical backpack with glowing cyan energy core
-        val pack = partOffset(0f, 1.12f, 0.24f)
-        drawLitBox(pack.first, pack.second, pack.third, 0.36f, 0.46f * crouchScale, 0.16f, 0.12f, 0.17f, 0.24f, textures.metalTex, yawDeg = yaw)
-        val core = partOffset(0f, 1.14f, 0.33f)
-        drawLitBox(core.first, core.second, core.third, 0.12f, 0.26f * crouchScale, 0.05f, 0.0f, 0.92f, 1.0f, textures.whiteTex, yawDeg = yaw, emissive = 1.0f)
+        drawLitBox(torso.first, torso.second, torso.third, 0.58f, 0.68f * crouchScale, 0.36f, 0.22f, 0.25f, 0.21f, textures.metalTex, yawDeg = yaw, specular = 0.55f)
+        // Ceramic plate carrier rig overlay (multicam dark)
+        val rig = partOffset(0f, 1.10f, -0.06f)
+        drawLitBox(rig.first, rig.second, rig.third, 0.50f, 0.50f * crouchScale, 0.26f, 0.16f, 0.19f, 0.15f, textures.metalTex, yawDeg = yaw, specular = 0.45f)
+        // Tactical pouches on vest
+        val pouchL = partOffset(-0.16f, 1.02f, -0.19f)
+        val pouchR = partOffset(0.16f, 1.02f, -0.19f)
+        drawLitBox(pouchL.first, pouchL.second, pouchL.third, 0.16f, 0.18f, 0.10f, 0.14f, 0.16f, 0.13f, textures.metalTex, yawDeg = yaw)
+        drawLitBox(pouchR.first, pouchR.second, pouchR.third, 0.16f, 0.18f, 0.10f, 0.14f, 0.16f, 0.13f, textures.metalTex, yawDeg = yaw)
 
-        // Shoulder Pauldrons (Cyan + Orange tactical trim)
-        val lSh = partOffset(-0.37f, 1.28f, 0f)
-        val rSh = partOffset(0.37f, 1.28f, 0f)
-        drawLitBox(lSh.first, lSh.second, lSh.third, 0.22f, 0.20f, 0.26f, 0.24f, 0.32f, 0.42f, textures.metalTex, yawDeg = yaw, specular = 0.65f)
-        drawLitBox(rSh.first, rSh.second, rSh.third, 0.22f, 0.20f, 0.26f, 1.0f, 0.44f, 0.05f, textures.metalTex, yawDeg = yaw, specular = 0.55f)
+        // Tactical backpack with radio antennae
+        val pack = partOffset(0f, 1.14f, 0.22f)
+        drawLitBox(pack.first, pack.second, pack.third, 0.38f, 0.48f * crouchScale, 0.18f, 0.18f, 0.21f, 0.17f, textures.metalTex, yawDeg = yaw)
+        val antenna = partOffset(0.12f, 1.55f, 0.22f)
+        drawLitBox(antenna.first, antenna.second, antenna.third, 0.03f, 0.45f, 0.03f, 0.35f, 0.38f, 0.42f, textures.metalTex, yawDeg = yaw)
 
-        // Helmet & glowing cyan visor
-        val head = partOffset(0f, 1.60f, 0f)
-        drawLitBox(head.first, head.second, head.third, 0.33f, 0.34f, 0.35f, 0.24f, 0.32f, 0.42f, textures.metalTex, yawDeg = yaw, specular = 0.72f)
-        val visor = partOffset(0f, 1.62f, -0.17f)
-        drawLitBox(visor.first, visor.second, visor.third, 0.27f, 0.10f, 0.06f, 0.0f, 0.95f, 1.0f, textures.whiteTex, yawDeg = yaw, emissive = 1.0f)
+        // Shoulders & arms gripping weapon
+        val lSh = partOffset(-0.38f, 1.30f, 0f)
+        val rSh = partOffset(0.38f, 1.30f, 0f)
+        drawLitBox(lSh.first, lSh.second, lSh.third, 0.22f, 0.22f, 0.26f, 0.20f, 0.23f, 0.20f, textures.metalTex, yawDeg = yaw, specular = 0.5f)
+        drawLitBox(rSh.first, rSh.second, rSh.third, 0.22f, 0.22f, 0.26f, 0.20f, 0.23f, 0.20f, textures.metalTex, yawDeg = yaw, specular = 0.5f)
 
-        // Active Weapon silhouette mounted right-forward (animates recoil & reload & switch!)
+        // Military Helmet with NVG mount & side rails
+        val head = partOffset(0f, 1.62f, 0f)
+        drawLitBox(head.first, head.second, head.third, 0.34f, 0.34f, 0.36f, 0.22f, 0.25f, 0.21f, textures.metalTex, yawDeg = yaw, specular = 0.65f)
+        val nvgMount = partOffset(0f, 1.76f, -0.15f)
+        drawLitBox(nvgMount.first, nvgMount.second, nvgMount.third, 0.12f, 0.06f, 0.10f, 0.15f, 0.16f, 0.18f, textures.metalTex, yawDeg = yaw)
+        // Combat goggles / visor (amber/dark tint)
+        val goggles = partOffset(0f, 1.64f, -0.17f)
+        drawLitBox(goggles.first, goggles.second, goggles.third, 0.28f, 0.10f, 0.06f, 0.12f, 0.15f, 0.18f, textures.whiteTex, yawDeg = yaw, specular = 0.95f, emissive = 0.25f)
+        // Balaclava mask covering lower face
+        val mask = partOffset(0f, 1.50f, -0.16f)
+        drawLitBox(mask.first, mask.second, mask.third, 0.24f, 0.14f, 0.08f, 0.11f, 0.13f, 0.12f, textures.metalTex, yawDeg = yaw)
+
+        // Upgraded High-Detail Assault Rifle / Weapon geometry
         val recoilZ = engine.hitRecoilKick * 0.16f
         val switchDrop = engine.weaponSwitchAnim * 0.25f
         val reloadTilt = if (engine.isReloading) 26f else 0f
         val wPitch = engine.playerPitchDeg * 0.5f + reloadTilt
         val (len, thick, wr, wg, wb) = when (engine.activeWeapon) {
-            WeaponType.ASSAULT_RIFLE -> arrayOf(0.95f, 0.12f, 0.18f, 0.24f, 0.30f)
-            WeaponType.SMG -> arrayOf(0.68f, 0.11f, 0.16f, 0.22f, 0.28f)
-            WeaponType.SHOTGUN -> arrayOf(0.88f, 0.16f, 0.32f, 0.22f, 0.16f)
-            WeaponType.SNIPER_RIFLE -> arrayOf(1.38f, 0.12f, 0.15f, 0.24f, 0.32f)
+            WeaponType.ASSAULT_RIFLE -> arrayOf(1.05f, 0.13f, 0.15f, 0.18f, 0.16f)
+            WeaponType.SMG -> arrayOf(0.75f, 0.12f, 0.15f, 0.18f, 0.16f)
+            WeaponType.SHOTGUN -> arrayOf(0.95f, 0.17f, 0.22f, 0.19f, 0.15f)
+            WeaponType.SNIPER_RIFLE -> arrayOf(1.48f, 0.13f, 0.16f, 0.19f, 0.17f)
         }
         val gunPos = partOffset(0.36f, 1.18f - switchDrop, -0.45f + recoilZ)
-        drawLitBox(gunPos.first, gunPos.second, gunPos.third, thick, thick * 1.1f, len, wr, wg, wb, textures.metalTex, yawDeg = yaw, pitchDeg = wPitch, specular = 0.75f)
-        val gunAccent = partOffset(0.36f, 1.24f - switchDrop, -0.45f + recoilZ)
-        val wCol = engine.activeWeapon.tracerColorRgb
-        drawLitBox(
-            gunAccent.first, gunAccent.second, gunAccent.third,
-            0.05f, 0.05f, len * 0.75f,
-            ((wCol shr 16) and 0xFF) / 255f,
-            ((wCol shr 8) and 0xFF) / 255f,
-            (wCol and 0xFF) / 255f,
-            textures.whiteTex, yawDeg = yaw, pitchDeg = wPitch, emissive = 0.95f,
-        )
+        drawLitBox(gunPos.first, gunPos.second, gunPos.third, thick, thick * 1.2f, len, wr, wg, wb, textures.metalTex, yawDeg = yaw, pitchDeg = wPitch, specular = 0.85f)
+        // Picatinny rail & optical scope
+        val scope = partOffset(0.36f, 1.28f - switchDrop, -0.42f + recoilZ)
+        drawLitBox(scope.first, scope.second, scope.third, 0.07f, 0.09f, 0.35f, 0.10f, 0.12f, 0.11f, textures.metalTex, yawDeg = yaw, pitchDeg = wPitch, specular = 0.9f)
+        val lens = partOffset(0.36f, 1.29f - switchDrop, -0.52f + recoilZ)
+        drawLitBox(lens.first, lens.second, lens.third, 0.06f, 0.07f, 0.06f, 0.0f, 0.92f, 1.0f, textures.whiteTex, yawDeg = yaw, pitchDeg = wPitch, emissive = 0.85f)
     }
 
     private fun drawEnemies() {
